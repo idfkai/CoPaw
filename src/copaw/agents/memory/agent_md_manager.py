@@ -18,6 +18,19 @@ class AgentMdManager:
         self.memory_dir: Path = self.working_dir / "memory"
         self.memory_dir.mkdir(parents=True, exist_ok=True)
 
+    @staticmethod
+    def _safe_filename(md_name: str) -> str:
+        """Extract only the filename component, preventing path traversal.
+
+        Handles both Unix and Windows style paths by normalising backslashes
+        before extracting the basename.  This stops inputs such as
+        ``../../etc/passwd`` or ``C:\\Users\\secret.md`` from escaping the
+        intended working/memory directory.
+        """
+        # Normalise Windows backslashes so Path().name works uniformly.
+        normalised = md_name.replace("\\", "/")
+        return Path(normalised).name
+
     def list_working_mds(self) -> list[dict]:
         """List all markdown files with metadata in the working dir.
 
@@ -54,6 +67,7 @@ class AgentMdManager:
         Returns:
             str: The file content as string
         """
+        md_name = self._safe_filename(md_name)
         # Auto-append .md extension if not present
         if not md_name.endswith(".md"):
             md_name += ".md"
@@ -65,6 +79,7 @@ class AgentMdManager:
 
     def write_working_md(self, md_name: str, content: str):
         """Write markdown content to a file in the working directory."""
+        md_name = self._safe_filename(md_name)
         # Auto-append .md extension if not present
         if not md_name.endswith(".md"):
             md_name += ".md"
@@ -107,6 +122,7 @@ class AgentMdManager:
         Returns:
             str: The file content as string
         """
+        md_name = self._safe_filename(md_name)
         # Auto-append .md extension if not present
         if not md_name.endswith(".md"):
             md_name += ".md"
@@ -118,6 +134,7 @@ class AgentMdManager:
 
     def write_memory_md(self, md_name: str, content: str):
         """Write markdown content to a file in the memory directory."""
+        md_name = self._safe_filename(md_name)
         # Auto-append .md extension if not present
         if not md_name.endswith(".md"):
             md_name += ".md"
